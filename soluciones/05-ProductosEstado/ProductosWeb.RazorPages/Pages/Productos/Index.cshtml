@@ -1,0 +1,138 @@
+@page
+@model ProductosWeb.RazorPages.Pages.Productos.IndexModel
+@{
+    ViewData["Title"] = "Catálogo de productos";
+
+    // El modo lo escribió el PageModel al leer la cookie de preferencia; aquí solo
+    // se pinta. Sin cookie todavía, ViewPreference.Default deja la tabla de siempre.
+    var modo = (string?)ViewData["ModoVista"] ?? ViewPreference.Default;
+}
+
+<h1 class="titulo">Catálogo de productos</h1>
+
+@* TempData["Exito"] y TempData["Error"] son los mensajes que el PageModel envía tras un
+   Post-Redirect-Get: viajan en la sesión, sobreviven a la redirección y se borran solos
+   al leerlos. Sin TempData, el usuario no vería nunca la confirmación del alta. *@
+@if (TempData["Exito"] is string exito)
+{
+    <div class="aviso aviso--ok" data-testid="mensaje-exito">@exito</div>
+}
+
+@if (TempData["Error"] is string error)
+{
+    <div class="aviso aviso--mal" data-testid="mensaje-error">@error</div>
+}
+
+<p>
+    @* Enlace generado con el Tag Helper asp-page: no se escribe la URL a mano. *@
+    <a class="enlace" asp-page="/Productos/Crear">+ Añadir producto</a>
+    <a class="enlace" asp-page="/Productos/Subir" data-testid="enlace-subir">Subir fichero suelto</a>
+</p>
+
+@* Selector de vista: cada enlace pasa por el servidor, que escribe la cookie de
+   preferencia y redirige de vuelta al catálogo. No hay JavaScript en medio. *@
+<p class="selector-vista" data-testid="selector-vista">
+    <span class="chiquito">Ver en:</span>
+    <a class="enlace @(modo == ViewPreference.Table ? "enlace--activo" : "")"
+       asp-page="/Productos/Vista" asp-route-modo="tabla"
+       data-testid="vista-tabla">Tabla</a>
+    <a class="enlace @(modo == ViewPreference.Cards ? "enlace--activo" : "")"
+       asp-page="/Productos/Vista" asp-route-modo="fichas"
+       data-testid="vista-fichas">Fichas</a>
+
+    @* El total lo escribió el PageModel con ViewData.TotalProductos y aquí se lee con
+       ViewBag: dos puertas, la misma caja. En el PageModel no existiría ViewBag. *@
+    <span class="chiquito" data-testid="total-productos">@ViewBag.TotalProductos productos</span>
+</p>
+
+@if (Model.Productos.Count == 0)
+{
+    <p class="vacio">Todavía no hay productos en el catálogo.</p>
+}
+else if (modo == ViewPreference.Cards)
+{
+    <partial name="_FichasProducto" model="Model.Productos" />
+}
+else
+{
+    <table class="tabla" data-testid="tabla-productos">
+        <thead>
+            <tr>
+                <th>Imagen</th>
+                <th>Producto</th>
+                <th>Categoría</th>
+                <th>Año</th>
+                <th>Precio</th>
+                <th>Stock</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+        @foreach (var producto in Model.Productos)
+        {
+            <tr data-testid="fila-producto">
+                <td>
+                    @* La miniatura se sirve desde la carpeta estática y el enlace de descarga
+                       entrega el mismo fichero con Content-Disposition: sirve igual para una
+                       imagen subida que para la de por defecto. *@
+                    <img src="@producto.Imagen" alt="@producto.Nombre" class="tabla__miniatura" />
+                    <a class="enlace" asp-page="/Productos/Descargar"
+                       asp-route-ruta="@producto.Imagen" data-testid="descargar-@producto.Id">Descargar</a>
+                </td>
+                <td>
+                    <strong>@producto.Nombre</strong>
+                    @if (producto.EsNovedad)
+                    {
+                        <span class="insignia insignia--novedad" data-testid="insignia-novedad-@producto.Id">Novedad</span>
+                    }
+                    <p class="chiquito">@producto.Descripcion</p>
+
+                    @* Las etiquetas son texto libre del formulario: se pintan como chipes pequeños.
+                       Si el producto no tiene ninguna, la línea no aparece. *@
+                    @if (producto.Etiquetas.Count > 0)
+                    {
+                        <p class="etiquetas-listado" data-testid="etiquetas-@producto.Id">
+                            @foreach (var etiqueta in producto.Etiquetas)
+                            {
+                                <span class="insignia">@etiqueta</span>
+                            }
+                        </p>
+                    }
+                </td>
+                <td>@producto.Categoria</td>
+                <td>@producto.Anio</td>
+                @* ToString("N2") con la cultura de la app pinta 1.299,00 € en español. *@
+                <td class="precio">@producto.Precio.ToString("N2") €</td>
+                <td>
+                    <span class="stock @(producto.Disponible ? "stock--ok" : "stock--agotado")">
+                        @(producto.Disponible ? $"{producto.Stock} uds." : "Agotado")
+                    </span>
+                </td>
+                <td>
+                    @* Añadir al carrito: un POST con token anti-forgery hacia el handler
+                       Anadir de la página del carrito; solo viaja el identificador. *@
+                    <form asp-page="/Carrito/Index" asp-page-handler="Anadir" asp-route-id="@producto.Id"
+                          method="post" class="formulario-inline">
+                        <button type="submit" class="boton" data-testid="anadir-carrito-@producto.Id">
+                            Añadir al carrito
+                        </button>
+                    </form>
+
+                    @* Enlaces de edición: el Id viaja como segmento de la ruta de la página. *@
+                    <a asp-page="/Productos/Editar" asp-route-id="@producto.Id">Editar</a>
+
+                    @* El formulario de borrado va en un POST con token anti-forgery.
+                       Un enlace <a href> dispara un GET, y un GET no debe borrar nada. *@
+                    <form asp-page="/Productos/Index" asp-page-handler="Eliminar" asp-route-id="@producto.Id"
+                          method="post" class="formulario-inline"
+                          onsubmit="return confirm('¿Seguro que quieres eliminar este producto?');">
+                        <button type="submit" class="boton boton--peligro" data-testid="boton-eliminar">
+                            Eliminar
+                        </button>
+                    </form>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+}
