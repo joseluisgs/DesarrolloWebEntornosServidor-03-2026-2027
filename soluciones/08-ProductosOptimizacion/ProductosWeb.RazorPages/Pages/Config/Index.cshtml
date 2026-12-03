@@ -1,0 +1,71 @@
+@page
+@model ProductosWeb.RazorPages.Pages.Config.IndexModel
+@{
+    ViewData["Title"] = "Configuración";
+}
+
+<h1 class="titulo">Configuración</h1>
+
+<p>
+    La sección <code>App</code> del JSON se liga a <code>AppConfig</code> en el arranque y
+    el objeto llega al PageModel por inyección. Cada entorno trae su mensaje; la versión
+    solo vive en el fichero base y nadie la redefinió.
+</p>
+
+<table class="tabla" data-testid="tabla-config">
+    <thead>
+        <tr>
+            <th>Clave</th>
+            <th>Valor resuelto</th>
+            <th>De dónde sale</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr data-testid="config-mensaje">
+            <td><code>App:Mensaje</code></td>
+            <td><strong>@Model.Config.Mensaje</strong></td>
+            <td>Gana la última fuente que la define (base, entorno o secreto)</td>
+        </tr>
+        <tr data-testid="config-mensaje-ligado">
+            <td><code>IOptions.Value</code></td>
+            <td>@Model.MensajeLigado</td>
+            <td>Objeto ligado en el arranque: ya no cambia</td>
+        </tr>
+        <tr data-testid="config-version">
+            <td><code>App:Version</code></td>
+            <td>@Model.Config.Version</td>
+            <td>Solo está en <code>appsettings.json</code></td>
+        </tr>
+        <tr data-testid="config-datos">
+            <td><code>App:Datos</code></td>
+            <td>@Model.Config.Datos</td>
+            <td>También solo en el fichero base</td>
+        </tr>
+        <tr data-testid="config-entorno">
+            <td>Entorno activo</td>
+            <td><strong>@Model.Entorno</strong></td>
+            <td>Lo declara <code>ASPNETCORE_ENVIRONMENT</code></td>
+        </tr>
+    </tbody>
+</table>
+
+<h2 class="titulo">Vigilancia en caliente</h2>
+
+<p>
+    <code>IOptionsMonitor</code> entrega el valor vigente en este momento. Edita
+    <code>appsettings.Development.json</code> mientras la aplicación está corriendo, guarda
+    el fichero y vuelve a cargar esta página: el mensaje cambia solo, sin reiniciar.
+</p>
+
+<p data-testid="mensaje-vigente">@Model.Config.Mensaje</p>
+
+<h2 class="titulo">Comprobar la página de error</h2>
+
+<p>
+    La página <code>Romper</code> lanza una excepción sin controlar. En desarrollo la
+    verás con su traza completa; en producción la pinta la página genérica.
+</p>
+
+<p>
+    <a class="enlace" asp-page="/Config/Romper" data-testid="enlace-romper">Provocar el error</a>
+</p>

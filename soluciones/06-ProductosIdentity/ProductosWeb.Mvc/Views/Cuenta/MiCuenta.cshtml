@@ -1,0 +1,97 @@
+@model List<UserPasskeyInfo>
+@{
+    ViewData["Title"] = "Mi cuenta";
+}
+
+<h1 class="titulo">Mi cuenta</h1>
+
+@if (TempData["Exito"] is string exito)
+{
+    <div class="aviso aviso--ok" data-testid="mensaje-exito">@exito</div>
+}
+
+@if (TempData["Error"] is string error)
+{
+    <div class="aviso aviso--mal" data-testid="mensaje-error">@error</div>
+}
+
+<p data-testid="correo-conectado">
+    @* El correo no se guarda en la vista: lo devuelve la cookie de identidad que montó
+       Identity al entrar, con la claim ClaimTypes.Name. *@
+    <strong>@User.Identity?.Name</strong>
+</p>
+
+<h2 class="titulo">Passkeys</h2>
+
+<p class="chiquito">
+    Una passkey es un par de claves que vive en el dispositivo: aquí solo se guarda la
+    pública, y entrar con ella es un gesto (huella o cara) en lugar de escribir la clave.
+</p>
+
+@if (Model.Count == 0)
+{
+    <p class="vacio" data-testid="sin-passkeys">Todavía no has creado ninguna passkey.</p>
+}
+else
+{
+    <table class="tabla" data-testid="tabla-passkeys">
+        <thead>
+            <tr>
+                <th>Nombre</th>
+                <th>Creada</th>
+                <th>Copia de seguridad</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var passkey in Model)
+            {
+                // El id viaja en base64url, que es como lo maneja WebAuthn en el navegador;
+                // la base de datos lo guarda como bytes y la acción lo vuelve a convertir.
+                var idUrl = Convert.ToBase64String(passkey.CredentialId)
+                    .Replace('+', '-').Replace('/', '_').TrimEnd('=');
+
+                <tr data-testid="fila-passkey">
+                    <td>@(string.IsNullOrWhiteSpace(passkey.Name) ? "Passkey sin nombre" : passkey.Name)</td>
+                    <td>@passkey.CreatedAt.ToLocalTime().ToString("d")</td>
+                    <td>@(passkey.IsBackedUp ? "Sí" : "No")</td>
+                    <td>
+                        <form asp-controller="Cuenta" asp-action="PasskeyEliminar" method="post" class="formulario-inline">
+                            <input type="hidden" name="id" value="@idUrl" />
+                            <button type="submit" class="boton boton--peligro" data-testid="boton-eliminar-passkey">Eliminar</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@* Zona de creación: passkeys.js mira este div para saber que aquí se CREA una passkey
+   (en el acceso se pide en su lugar). El token anti-forgery viaja en el form. *@
+<div data-passkeys data-creacion="/Account/PasskeyCreationOptions" data-atestacion="/Account/PasskeyAttestation"
+     data-testid="zona-passkey">
+    <form method="post" class="formulario">
+        @Html.AntiForgeryToken()
+
+        <div class="acciones">
+            <button type="button" class="boton boton--principal" data-accion="crear" data-testid="boton-crear-passkey">
+                Crear passkey en este dispositivo
+            </button>
+        </div>
+    </form>
+
+    <p class="chiquito" data-testid="aviso-passkey"></p>
+</div>
+
+<p>
+    @* Salir vive aquí y no en el menú: es un POST con token, porque borra la cookie de
+       identidad y un GET no debe cambiar el estado de nadie. *@
+    <form asp-controller="Cuenta" asp-action="Salir" method="post" class="formulario-inline">
+        <button type="submit" class="boton" data-testid="boton-salir">Salir de la cuenta</button>
+    </form>
+</p>
+
+@section Scripts {
+    <script src="~/js/passkeys.js" asp-append-version="true"></script>
+}

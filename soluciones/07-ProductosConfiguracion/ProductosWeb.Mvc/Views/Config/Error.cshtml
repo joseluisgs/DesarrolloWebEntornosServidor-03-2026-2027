@@ -1,0 +1,23 @@
+@{
+    ViewData["Title"] = "Error";
+}
+
+@* Esta vista es la de producción: la rellena la reejecución del manejador global.
+   Sin traza, sin nombre de la excepción, sin datos internos: solo el aviso y el
+   ErrorId, que es la referencia para buscar el fallo en el log del servidor. *@
+<h1 class="titulo" data-testid="titulo-error">Se ha producido un error inesperado</h1>
+
+<p>
+    Lo sentimos: algo ha fallado al procesar tu petición. El detalle del fallo queda
+    registrado en el servidor; si necesitas más información, contacta con el equipo
+    técnico indicando la hora aproximada de la petición.
+</p>
+
+@if (Context.Items.TryGetValue("ErrorId", out var guardado) && guardado is string errorId)
+{
+    <p data-testid="error-id">Referencia del incidente: <code>@errorId</code></p>
+}
+
+<p>
+    <a class="enlace" asp-controller="Productos" asp-action="Index">Volver al catálogo</a>
+</p>

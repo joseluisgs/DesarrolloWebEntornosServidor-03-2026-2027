@@ -1,0 +1,17 @@
+@{
+    ViewData["Title"] = "Acceso denegado";
+}
+
+<h1 class="titulo">Acceso denegado</h1>
+
+@* Quien llega aquí está identificado, pero la política no le deja pasar: por ejemplo,
+   intentando editar un producto que no es suyo. Merece una explicación, no un hueco. *@
+<div class="aviso aviso--mal" data-testid="aviso-denegado">
+    Estás identificado, pero esta sección no es tuya: solo el dueño del producto puede
+    editarlo o eliminarlo.
+</div>
+
+<p>
+    <a class="enlace" asp-controller="Productos" asp-action="Index" data-testid="enlace-catalogo">Volver al catálogo</a>
+    <a class="enlace" asp-controller="Cuenta" asp-action="MiCuenta" data-testid="enlace-mi-cuenta">Mi cuenta</a>
+</p>

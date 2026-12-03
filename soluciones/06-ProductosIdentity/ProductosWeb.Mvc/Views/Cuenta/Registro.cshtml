@@ -1,0 +1,40 @@
+@model RegistroInput
+@{
+    ViewData["Title"] = "Crear cuenta";
+}
+
+<h1 class="titulo">Crear cuenta</h1>
+
+@* El mismo resumen recoge los DataAnnotations del formulario y, si los hay, los motivos
+   con los que Identity ha rechazado la clave: vuelcan ahí con AddModelError(string.Empty). *@
+<div asp-validation-summary="All" class="resumen-errores" data-testid="resumen-errores"></div>
+
+<p class="chiquito">
+    La política de claves del ejemplo pide 8 caracteres como mínimo, con mayúscula,
+    dígito y símbolo: <strong>Clave1234!</strong> la cumple.
+</p>
+
+<form asp-controller="Cuenta" asp-action="Registro" method="post" class="formulario" data-testid="formulario-registro">
+    <div class="campo">
+        <label asp-for="Email"></label>
+        <input asp-for="Email" class="control" autocomplete="username" placeholder="ana@prueba.com" data-testid="email" />
+        <span asp-validation-for="Email" class="campo__error" data-testid="error-email"></span>
+    </div>
+
+    <div class="campo">
+        <label asp-for="Password"></label>
+        <input asp-for="Password" class="control" autocomplete="new-password" data-testid="password" />
+        <span asp-validation-for="Password" class="campo__error" data-testid="error-password"></span>
+    </div>
+
+    <div class="campo">
+        <label asp-for="ConfirmPassword"></label>
+        <input asp-for="ConfirmPassword" class="control" autocomplete="new-password" data-testid="confirm-password" />
+        <span asp-validation-for="ConfirmPassword" class="campo__error" data-testid="error-confirm-password"></span>
+    </div>
+
+    <div class="acciones">
+        <button type="submit" class="boton boton--principal" data-testid="boton-registro">Crear cuenta</button>
+        <a class="enlace" asp-controller="Cuenta" asp-action="Login" data-testid="enlace-entrar">Ya tengo cuenta</a>
+    </div>
+</form>

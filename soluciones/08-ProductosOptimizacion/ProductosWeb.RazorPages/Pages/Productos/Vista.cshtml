@@ -1,0 +1,6 @@
+@page
+@model ProductosWeb.RazorPages.Pages.Productos.VistaModel
+@* Esta página nunca pinta nada: su handler escribe la cookie de preferencia y
+   redirige al catálogo. El fichero existe porque en Razor Pages la URL la decide
+   el .cshtml, y esta es la ruta /Productos/Vista. Sin la línea @model la página
+   no engancha su PageModel: se pinta vacía (200) y el OnGet no llega a correr. *@

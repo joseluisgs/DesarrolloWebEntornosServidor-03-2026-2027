@@ -1,0 +1,100 @@
+@model LoginInput
+@inject IConfiguration Configuracion
+@{
+    ViewData["Title"] = "Entrar";
+}
+
+<h1 class="titulo">Entrar</h1>
+
+@* El resumen pinta los errores del ModelState: los de DataAnnotations del formulario y
+   los que añade la acción al fallar el acceso. *@
+<div asp-validation-summary="All" class="resumen-errores" data-testid="resumen-errores"></div>
+
+@if (TempData["Error"] is string avisoError)
+{
+    <div class="aviso aviso--mal" data-testid="mensaje-error">@avisoError</div>
+}
+
+<form asp-controller="Cuenta" asp-action="Login" method="post" class="formulario" data-testid="formulario-acceso">
+    @* ReturnUrl viaja oculto: lo puso el Challenge en la query cuando el visitante pidió
+       una zona protegida sin estar identificado y este formulario lo devuelve tal cual. *@
+    <input type="hidden" asp-for="ReturnUrl" />
+
+    <div class="campo">
+        <label asp-for="Email"></label>
+        <input asp-for="Email" class="control" autocomplete="username" placeholder="ana@prueba.com" data-testid="email" />
+        <span asp-validation-for="Email" class="campo__error" data-testid="error-email"></span>
+    </div>
+
+    <div class="campo">
+        <label asp-for="Password"></label>
+        <input asp-for="Password" class="control" autocomplete="current-password" data-testid="password" />
+        <span asp-validation-for="Password" class="campo__error" data-testid="error-password"></span>
+    </div>
+
+    <label class="campo__casilla">
+        <input asp-for="RememberMe" data-testid="recordarme" />
+        <span>Recordarme</span>
+    </label>
+
+    <div class="acciones">
+        <button type="submit" class="boton boton--principal" data-testid="boton-entrar">Entrar</button>
+        <a class="enlace" asp-controller="Cuenta" asp-action="Registro" data-testid="enlace-crear-cuenta">Crear cuenta</a>
+    </div>
+</form>
+
+@* Las credenciales para probar van aquí, debajo del formulario y fuera de él, para que
+   se lean de un vistazo sin tener que inventar nada ni rellenar el campo a ver qué pasa. *@
+<div class="nota" data-testid="credenciales">
+    <p>
+        Para entrar no hace falta inventar nada: usuario <strong>ana@prueba.com</strong>
+        con clave <strong>Clave1234!</strong>. Si prefieres la otra cuenta, usa
+        <strong>luis@prueba.com</strong> con la misma clave.
+    </p>
+</div>
+
+<h2 class="titulo">O entra con una cuenta externa</h2>
+
+@* Las cuatro puertas se pintan siempre, abiertas o no: con la puerta cerrada el enlace
+   responde un 404 que explica el motivo, que es justo lo que interesa ver aquí.
+   El estado de cada una sale de la sección Auth de appsettings.json. *@
+<ul class="puertas" data-testid="puertas">
+    @foreach (var proveedor in OAuthConfig.Proveedores)
+    {
+        var abierto = OAuthConfig.Estado(Configuracion, proveedor) == PuertaEstado.Abierta;
+        <li>
+            <a class="enlace" asp-controller="Cuenta" asp-action="ExternalLogin"
+               asp-route-provider="@proveedor" data-testid="puerta-@proveedor.ToLowerInvariant()">
+                Entrar con @proveedor
+            </a>
+            <span class="chiquito">(@(abierto ? "abierta" : "cerrada"))</span>
+        </li>
+    }
+</ul>
+
+<h2 class="titulo">O entra con una passkey</h2>
+
+@* Contenedor de la passkey: passkeys.js mira este div para saber qué flujo montar y de
+   dónde sale el token anti-forgery, que va en el propio formulario del contenedor. *@
+<div data-passkeys data-opciones="/Account/PasskeyRequestOptions" data-afirmacion="/Account/PasskeyAssertion"
+     data-destino="@(Model.ReturnUrl ?? string.Empty)" data-testid="zona-passkey">
+    <form method="post" class="formulario">
+        @Html.AntiForgeryToken()
+
+        <div class="campo">
+            <label for="correo-passkey">Correo (opcional)</label>
+            <input id="correo-passkey" name="email" class="control" autocomplete="username"
+                   placeholder="ana@prueba.com" data-testid="email-passkey" />
+        </div>
+
+        <div class="acciones">
+            <button type="button" class="boton" data-accion="entrar" data-testid="boton-passkey">Entrar con passkey</button>
+        </div>
+    </form>
+
+    <p class="chiquito" data-testid="aviso-passkey"></p>
+</div>
+
+@section Scripts {
+    <script src="~/js/passkeys.js" asp-append-version="true"></script>
+}

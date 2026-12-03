@@ -1,0 +1,73 @@
+@page
+@model ProductosWeb.RazorPages.Pages.Carrito.IndexModel
+@{
+    ViewData["Title"] = "Tu carrito";
+}
+
+<h1 class="titulo">Tu carrito</h1>
+
+@* Los mismos avisos Post-Redirect-Get del catálogo: el carrito también cierra sus
+   POST con una redirección, y el mensaje cruza el redirect en TempData. *@
+@if (TempData["Exito"] is string exito)
+{
+    <div class="aviso aviso--ok" data-testid="mensaje-exito">@exito</div>
+}
+
+@if (TempData["Error"] is string error)
+{
+    <div class="aviso aviso--mal" data-testid="mensaje-error">@error</div>
+}
+
+@if (Model.Lineas.Count == 0)
+{
+    <p class="vacio" data-testid="carrito-vacio">Tu carrito está vacío.</p>
+    <a class="enlace" asp-page="/Productos/Index">Volver al catálogo</a>
+}
+else
+{
+    <table class="tabla" data-testid="tabla-carrito">
+        <thead>
+            <tr>
+                <th>Producto</th>
+                <th>Precio</th>
+                <th>Cantidad</th>
+                <th>Subtotal</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+        @foreach (var linea in Model.Lineas)
+        {
+            <tr data-testid="linea-carrito">
+                <td><strong>@linea.Nombre</strong></td>
+                @* El precio es el de cuando se añadió, no el del catálogo de hoy. *@
+                <td class="precio">@linea.Precio.ToString("N2") €</td>
+                <td>@linea.Cantidad</td>
+                <td class="precio">@linea.Subtotal.ToString("N2") €</td>
+                <td>
+                    <form asp-page="/Carrito/Index" asp-page-handler="Quitar"
+                          asp-route-id="@linea.ProductoId" method="post" class="formulario-inline">
+                        <button type="submit" class="boton boton--peligro" data-testid="quitar-@linea.ProductoId">
+                            Quitar
+                        </button>
+                    </form>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+
+    @* Los totales salen de las propias líneas: la vista solo suma lo que ya lleva. *@
+    var unidades = Model.Lineas.Sum(l => l.Cantidad);
+    <p class="precio precio--destacado" data-testid="total-carrito">
+        Total: @Model.Lineas.Sum(l => l.Subtotal).ToString("N2") €
+        (@(unidades == 1 ? "1 unidad" : $"{unidades} unidades"))
+    </p>
+
+    <p class="acciones">
+        <form asp-page="/Carrito/Index" asp-page-handler="Vaciar" method="post" class="formulario-inline">
+            <button type="submit" class="boton boton--peligro" data-testid="boton-vaciar">Vaciar carrito</button>
+        </form>
+        <a class="enlace" asp-page="/Productos/Index">Seguir comprando</a>
+    </p>
+}

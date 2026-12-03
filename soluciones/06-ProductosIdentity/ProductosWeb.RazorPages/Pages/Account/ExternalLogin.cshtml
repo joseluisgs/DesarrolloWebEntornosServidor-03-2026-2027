@@ -1,0 +1,32 @@
+@page
+@model ProductosWeb.RazorPages.Pages.Account.ExternalLoginModel
+@{
+    ViewData["Title"] = "Puerta cerrada";
+}
+
+@* Si la puerta está abierta, esta página no llega a verse: el PageModel devuelve un
+   Challenge y el navegador se va al proveedor con un 302. Solo se pinta cuando la
+   puerta está cerrada, y entonces el 404 ya está escrito en la respuesta. *@
+@if (Model.Motivo is not null)
+{
+    <h1 class="titulo">Puerta cerrada</h1>
+
+    <div class="aviso aviso--mal" data-testid="aviso-puerta">
+        <p><strong>@Model.Proveedor</strong>: @Model.Motivo</p>
+    </div>
+
+    <p class="chiquito">
+        Para abrir una puerta hay que poner su Enabled a true en la sección Auth de
+        appsettings.json y dar de alta sus credenciales con
+        <code>dotnet user-secrets set "Google:ClientId" "..."</code>. Sin credenciales, la
+        puerta sigue respondiendo este mismo 404.
+    </p>
+
+    <p>
+        <a class="enlace" asp-page="/Account/Login" data-testid="enlace-volver-acceso">Volver al acceso</a>
+    </p>
+}
+else
+{
+    <p class="chiquito">Redirigiendo al proveedor...</p>
+}

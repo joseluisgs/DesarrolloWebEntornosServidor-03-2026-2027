@@ -1,0 +1,51 @@
+@model IReadOnlyList<ProductDto>
+
+@* Segunda vista del catálogo: la misma lista pintada como fichas. El modo lo decidió
+   el servidor al leer la cookie de preferencia; aquí solo se pinta, sin JavaScript. *@
+<div class="rejilla" data-testid="fichas-productos">
+    @foreach (var producto in Model)
+    {
+        <article class="tarjeta" data-testid="ficha-producto">
+            <img src="@producto.Imagen" alt="@producto.Nombre" class="tarjeta__imagen" />
+            <div class="tarjeta__cuerpo">
+                <p class="tarjeta__categoria">@producto.Categoria</p>
+                <h2 class="tarjeta__titulo">
+                    @producto.Nombre
+                    @if (producto.EsNovedad)
+                    {
+                        <span class="insignia insignia--novedad" data-testid="insignia-novedad-@producto.Id">Novedad</span>
+                    }
+                </h2>
+                <p class="tarjeta__descripcion">@producto.Descripcion</p>
+
+                @if (producto.Etiquetas.Count > 0)
+                {
+                    <p class="etiquetas-listado" data-testid="etiquetas-@producto.Id">
+                        @foreach (var etiqueta in producto.Etiquetas)
+                        {
+                            <span class="insignia">@etiqueta</span>
+                        }
+                    </p>
+                }
+
+                <p class="precio">@producto.Precio.ToString("N2") €</p>
+
+                <div class="tarjeta__pie">
+                    <span class="stock @(producto.Disponible ? "stock--ok" : "stock--agotado")">
+                        @(producto.Disponible ? $"{producto.Stock} uds." : "Agotado")
+                    </span>
+                    <a class="enlace" asp-controller="Productos" asp-action="Descargar"
+                       asp-route-ruta="@producto.Imagen" data-testid="descargar-@producto.Id">Descargar</a>
+                    <a asp-controller="Productos" asp-action="Editar" asp-route-id="@producto.Id">Editar</a>
+                </div>
+
+                <form asp-controller="Carrito" asp-action="Anadir" asp-route-id="@producto.Id"
+                      method="post" class="formulario-inline">
+                    <button type="submit" class="boton" data-testid="anadir-carrito-@producto.Id">
+                        Añadir al carrito
+                    </button>
+                </form>
+            </div>
+        </article>
+    }
+</div>

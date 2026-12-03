@@ -1,0 +1,23 @@
+@model PuertaCerradaViewModel
+@{
+    // Se pinta con la respuesta 404: la acción ha escrito el código de estado antes de
+    // devolver la vista, así que el navegador ve un 404 con una explicación dentro.
+    ViewData["Title"] = "Puerta cerrada";
+}
+
+<h1 class="titulo">Puerta cerrada</h1>
+
+<div class="aviso aviso--mal" data-testid="aviso-puerta">
+    <p><strong>@Model.Proveedor</strong>: @Model.Motivo</p>
+</div>
+
+<p class="chiquito">
+    Para abrir una puerta hay que poner su Enabled a true en la sección Auth de
+    appsettings.json y dar de alta sus credenciales con
+    <code>dotnet user-secrets set "Google:ClientId" "..."</code>. Sin credenciales, la
+    puerta sigue respondiendo este mismo 404.
+</p>
+
+<p>
+    <a class="enlace" asp-controller="Cuenta" asp-action="Login" data-testid="enlace-volver-acceso">Volver al acceso</a>
+</p>
