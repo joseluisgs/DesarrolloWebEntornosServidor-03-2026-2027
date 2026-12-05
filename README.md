@@ -50,6 +50,10 @@ Los proyectos realizados en clase:
 - [Testing con Playwright](https://youtu.be/mrfIrqZD3Gc)
 - [Lista de reproducción](https://www.youtube.com/playlist?list=PLLiuVpAc3Gv4)
 
+## Presentaciones
+
+- Presentación PDF ([tema claro](presentaciones/UD03-claro.pdf), [tema oscuro](presentaciones/UD03-oscuro.pdf))
+
 ## Resultados de Aprendizaje y Criterios de Evaluación
 
 - RA2: Escribe sentencias ejecutables por un servidor web reconociendo y aplicando procedimientos de integración del código en lenguajes de marcas.
