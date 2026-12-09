@@ -1,0 +1,50 @@
+# ============================================================
+# Flujo de publicación (tema 25.4.2): compilar, probar y
+# construir la imagen en servidores limpios de GitHub.
+# Dos trabajos encadenados con needs: si las pruebas fallan,
+# no se construye nada.
+# ============================================================
+name: Despliegue
+
+on:
+  push:
+    branches: [main]
+
+env:
+  DOTNET_VERSION: '10.0.x'
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+      - run: dotnet restore ProductosWeb.slnx
+      - run: dotnet build ProductosWeb.slnx --no-restore --configuration Release
+      # Solo las pruebas que no necesitan navegador: las de Playwright
+      # piden además instalar Chromium con playwright.ps1 install chromium.
+      - run: dotnet test ProductosWeb.Test/ProductosWeb.Test.csproj --configuration Release --no-build
+
+  publicar:
+    needs: pruebas
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ProductosWeb.Mvc/Dockerfile
+          push: false
+          tags: productosweb-mvc:1.0
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ProductosWeb.RazorPages/Dockerfile
+          push: false
+          tags: productosweb-rp:1.0
+      # Para publicar en un registro haría falta entrar en él con
+      # docker/login-action y las credenciales en los secretos del
+      # repositorio (DOCKERHUB_USER / DOCKERHUB_PASS), nunca en este
+      # fichero: aquí solo se nombran.

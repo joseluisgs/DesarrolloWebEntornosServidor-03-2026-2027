@@ -1,0 +1,158 @@
+@model IReadOnlyList<ProductDto>
+@{
+    ViewData["Title"] = Localizador["Catálogo de productos"].Value;
+
+    // Este listado se cachea con la política productos: el layout debe omitir el
+    // contador del carrito, que tocaría la sesión y rompería la respuesta cacheable.
+    ViewData["VistaCacheada"] = true;
+
+    // El modo lo escribió la acción al leer la cookie de preferencia; aquí solo se
+    // pinta. Sin cookie todavía, ViewPreference.Default deja la tabla de siempre.
+    var modo = (string?)ViewData["ModoVista"] ?? ViewPreference.Default;
+}
+
+<h1 class="titulo">@Localizador["Catálogo de productos"]</h1>
+
+@* TempData["Exito"] y TempData["Error"] son los mensajes que el controlador envía tras un
+   Post-Redirect-Get: viajan en la sesión, sobreviven a la redirección y se borran solos
+   al leerlos. Sin TempData, el usuario no vería nunca la confirmación del alta.
+
+   Este listado se cachea, así que hay un detalle que mirar: leer TempData obliga a
+   guardarlo al terminar la petición, y guardarlo fija (o borra) la cookie de mensajes.
+   Una respuesta con Set-Cookie no entra en la caché de salida. Por eso solo se toca
+   TempData si la petición ya trae esa cookie: quien acaba de crear un producto llega
+   con ella y ve su aviso; una petición limpia no la lleva, no genera Set-Cookie y su
+   respuesta sí se guarda. *@
+@if (Context.Request.Cookies.ContainsKey(CookieTempDataProvider.CookieName))
+{
+    if (TempData["Exito"] is string exito)
+    {
+        <div class="aviso aviso--ok" data-testid="mensaje-exito">@exito</div>
+    }
+
+    if (TempData["Error"] is string error)
+    {
+        <div class="aviso aviso--mal" data-testid="mensaje-error">@error</div>
+    }
+}
+
+<p>
+    @* Enlace generado con el Tag Helper asp-*: no se escribe la URL a mano. *@
+    <a class="enlace" asp-controller="Productos" asp-action="Crear">@Localizador["+ Añadir producto"]</a>
+    <a class="enlace" asp-controller="Productos" asp-action="Subir" data-testid="enlace-subir">@Localizador["Subir fichero suelto"]</a>
+</p>
+
+@* Selector de vista: cada enlace pasa por el servidor, que escribe la cookie de
+   preferencia y redirige de vuelta al catálogo. No hay JavaScript en medio. *@
+<p class="selector-vista" data-testid="selector-vista">
+    <span class="chiquito">@Localizador["Ver en:"]</span>
+    <a class="enlace @(modo == ViewPreference.Table ? "enlace--activo" : "")"
+       asp-controller="Productos" asp-action="Vista" asp-route-modo="tabla"
+       data-testid="vista-tabla">@Localizador["Tabla"]</a>
+    <a class="enlace @(modo == ViewPreference.Cards ? "enlace--activo" : "")"
+       asp-controller="Productos" asp-action="Vista" asp-route-modo="fichas"
+       data-testid="vista-fichas">@Localizador["Fichas"]</a>
+
+    @* El total lo escribió la acción con ViewBag.TotalProductos y aquí se lee con
+       ViewData: dos puertas, la misma caja. La frase con hueco va al localizador con
+       el valor como argumento: "{0} productos" pinta "3 productos" y "3 products". *@
+    <span class="chiquito" data-testid="total-productos">@Localizador["{0} productos", ViewData["TotalProductos"]!]</span>
+</p>
+
+@if (Model.Count == 0)
+{
+    <p class="vacio">@Localizador["Todavía no hay productos en el catálogo."]</p>
+}
+else if (modo == ViewPreference.Cards)
+{
+    <partial name="_FichasProducto" model="Model" />
+}
+else
+{
+    <table class="tabla" data-testid="tabla-productos">
+        <thead>
+            <tr>
+                <th>@Localizador["Imagen"]</th>
+                <th>@Localizador["Producto"]</th>
+                <th>@Localizador["Categoría"]</th>
+                <th>@Localizador["Año"]</th>
+                <th>@Localizador["Precio"]</th>
+                <th>@Localizador["Stock"]</th>
+                <th>@Localizador["Acciones"]</th>
+            </tr>
+        </thead>
+        <tbody>
+        @foreach (var producto in Model)
+        {
+            <tr data-testid="fila-producto">
+                <td>
+                    @* La miniatura se sirve desde la carpeta estática y el enlace de descarga
+                       entrega el mismo fichero con Content-Disposition: sirve igual para una
+                       imagen subida que para la de por defecto. *@
+                    <img src="@producto.Imagen" alt="@producto.Nombre" class="tabla__miniatura" />
+                    <a class="enlace" asp-controller="Productos" asp-action="Descargar"
+                       asp-route-ruta="@producto.Imagen" data-testid="descargar-@producto.Id">@Localizador["Descargar"]</a>
+                </td>
+                <td>
+                    <strong>@producto.Nombre</strong>
+                    @if (producto.EsNovedad)
+                    {
+                        <span class="insignia insignia--novedad" data-testid="insignia-novedad-@producto.Id">@Localizador["Novedad"]</span>
+                    }
+                    <p class="chiquito">@producto.Descripcion</p>
+
+                    @* Las etiquetas son texto libre del formulario: se pintan como chipes pequeños.
+                       Si el producto no tiene ninguna, la línea no aparece. *@
+                    @if (producto.Etiquetas.Count > 0)
+                    {
+                        <p class="etiquetas-listado" data-testid="etiquetas-@producto.Id">
+                            @foreach (var etiqueta in producto.Etiquetas)
+                            {
+                                <span class="insignia">@etiqueta</span>
+                            }
+                        </p>
+                    }
+                </td>
+                @* La categoría es un valor del enum: su nombre hace de clave en el recurso. *@
+                <td>@Localizador[producto.Categoria.ToString()]</td>
+                <td>@producto.Anio</td>
+                @* ToString("N2") pinta 1.299,00 con la cultura de la petición:
+                   coma y punto cambian solos según el idioma. *@
+                <td class="precio">@producto.Precio.ToString("N2") €</td>
+                <td>
+                    <span class="stock @(producto.Disponible ? "stock--ok" : "stock--agotado")">
+                        @(producto.Disponible
+                            ? Localizador["{0} uds.", producto.Stock]
+                            : Localizador["Agotado"])
+                    </span>
+                </td>
+                <td>
+                    @* Añadir al carrito: un POST con token anti-forgery; en el formulario
+                       solo viaja el identificador, el precio lo manda el servidor. *@
+                    <form asp-controller="Carrito" asp-action="Anadir" asp-route-id="@producto.Id"
+                          method="post" class="formulario-inline">
+                        <button type="submit" class="boton" data-testid="anadir-carrito-@producto.Id">
+                            @Localizador["Añadir al carrito"]
+                        </button>
+                    </form>
+
+                    @* Enlaces de edición: el Id viaja como segmento de la ruta. *@
+                    <a asp-controller="Productos" asp-action="Editar" asp-route-id="@producto.Id">@Localizador["Editar"]</a>
+
+                    @* El formulario de borrado va en un POST con token anti-forgery.
+                       Un enlace <a href> dispara un GET, y un GET no debe borrar nada.
+                       El aviso del confirm también sale del recurso: JS decide con el
+                       texto que el servidor le manda en el idioma de la petición. *@
+                    <form asp-controller="Productos" asp-action="Eliminar" asp-route-id="@producto.Id"
+                          method="post" class="formulario-inline"
+                          onsubmit="return confirm('@Localizador["¿Seguro que quieres eliminar este producto?"].Value');">
+                        <button type="submit" class="boton boton--peligro" data-testid="boton-eliminar">
+                            @Localizador["Eliminar"]
+                        </button>
+                    </form>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+}

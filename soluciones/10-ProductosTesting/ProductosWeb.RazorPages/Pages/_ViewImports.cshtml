@@ -1,0 +1,18 @@
+@using System.Globalization
+@using Microsoft.AspNetCore.Mvc.Localization
+@using ProductosWeb.RazorPages
+@using ProductosWeb.Shared.Config
+@using ProductosWeb.Shared.Models
+@using ProductosWeb.Shared.Models.Enums
+@using ProductosWeb.Shared.Models.Cart
+@using ProductosWeb.Shared.ViewModels
+@using ProductosWeb.Shared.Dtos
+@using ProductosWeb.Shared.Extensions
+@using ProductosWeb.Shared.Services.Cart
+@using Microsoft.AspNetCore.Mvc.ViewFeatures
+@using Microsoft.AspNetCore.Mvc.Rendering
+@* Localizador de vistas del recurso compartido: disponible en el layout, en la portada
+   y en todas las páginas de la visión, sin repetir el inject en cada fichero. *@
+@inject IHtmlLocalizer<SharedResource> Localizador
+@namespace ProductosWeb.RazorPages.Pages
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers

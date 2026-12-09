@@ -1,0 +1,55 @@
+@model IReadOnlyList<ProductDto>
+
+@* Segunda vista del catálogo: la misma lista pintada como fichas. El modo lo decidió
+   el servidor al leer la cookie de preferencia; aquí solo se pinta, sin JavaScript. *@
+<div class="rejilla" data-testid="fichas-productos">
+    @foreach (var producto in Model)
+    {
+        <article class="tarjeta" data-testid="ficha-producto">
+            <img src="@producto.Imagen" alt="@producto.Nombre" class="tarjeta__imagen" />
+            <div class="tarjeta__cuerpo">
+                @* La categoría es un valor del enum: su nombre hace de clave en el recurso. *@
+                <p class="tarjeta__categoria">@Localizador[producto.Categoria.ToString()]</p>
+                <h2 class="tarjeta__titulo">
+                    @producto.Nombre
+                    @if (producto.EsNovedad)
+                    {
+                        <span class="insignia insignia--novedad" data-testid="insignia-novedad-@producto.Id">@Localizador["Novedad"]</span>
+                    }
+                </h2>
+                <p class="tarjeta__descripcion">@producto.Descripcion</p>
+
+                @if (producto.Etiquetas.Count > 0)
+                {
+                    <p class="etiquetas-listado" data-testid="etiquetas-@producto.Id">
+                        @foreach (var etiqueta in producto.Etiquetas)
+                        {
+                            <span class="insignia">@etiqueta</span>
+                        }
+                    </p>
+                }
+
+                @* ToString("N2") pinta 1.299,00 con la cultura de la petición. *@
+                <p class="precio">@producto.Precio.ToString("N2") €</p>
+
+                <div class="tarjeta__pie">
+                    <span class="stock @(producto.Disponible ? "stock--ok" : "stock--agotado")">
+                        @(producto.Disponible
+                            ? Localizador["{0} uds.", producto.Stock]
+                            : Localizador["Agotado"])
+                    </span>
+                    <a class="enlace" asp-page="/Productos/Descargar"
+                       asp-route-ruta="@producto.Imagen" data-testid="descargar-@producto.Id">@Localizador["Descargar"]</a>
+                    <a asp-page="/Productos/Editar" asp-route-id="@producto.Id">@Localizador["Editar"]</a>
+                </div>
+
+                <form asp-page="/Carrito/Index" asp-page-handler="Anadir" asp-route-id="@producto.Id"
+                      method="post" class="formulario-inline">
+                    <button type="submit" class="boton" data-testid="anadir-carrito-@producto.Id">
+                        @Localizador["Añadir al carrito"]
+                    </button>
+                </form>
+            </div>
+        </article>
+    }
+</div>

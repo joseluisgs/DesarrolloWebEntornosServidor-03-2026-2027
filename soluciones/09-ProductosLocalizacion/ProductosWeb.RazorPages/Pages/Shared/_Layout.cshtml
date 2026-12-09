@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="@CultureInfo.CurrentUICulture.Name">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Productos Localización Razor Pages</title>
+    @* Tag Helper de enlace: asp-append-version pone la versión del fichero en la URL. *@
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    @* El layout también es una vista de la petición: pide el carrito al servicio y
+       el contador se recalcula con la sesión de quien está mirando en este momento.
+       Localizador viene del @inject de _ViewImports: los textos del menú salen del
+       recurso compartido y cambian con la cultura de la petición. *@
+    @inject ICartService Carrito
+
+    <header class="cabecera">
+        <nav class="navegacion">
+            @* asp-page resuelve la URL de la página desde su ruta en Pages/: si mueves el
+               fichero, el enlace se ajusta solo. *@
+            <a class="navegacion__marca" asp-page="/Index">Productos · Razor Pages</a>
+
+            <ul class="navegacion__lista">
+                <li><a asp-page="/Productos/Index">@Localizador["Catálogo"]</a></li>
+                <li><a asp-page="/Config/Index" data-testid="enlace-config">@Localizador["Configuración"]</a></li>
+                <li><a asp-page="/Rendimiento/Index" data-testid="enlace-rendimiento">@Localizador["Rendimiento"]</a></li>
+                <li><a asp-page="/Productos/Crear">@Localizador["Nuevo producto"]</a></li>
+                <li><a asp-page="/Productos/Subir">@Localizador["Subir fichero"]</a></li>
+                <li>
+                    @{
+                        // En una página cacheada el contador se omite: leerlo tocaría la
+                        // sesión de quien la pide y la caché de salida no cachea ninguna
+                        // respuesta que fije cookies. El ternario solo evalúa TotalUnits
+                        // cuando la página NO está cacheada, así que la sesión no se abre.
+                        var contador = ViewData["VistaCacheada"] is true
+                            ? string.Empty
+                            : $" ({Carrito.TotalUnits})";
+                    }
+                    <a asp-page="/Carrito/Index" data-testid="enlace-carrito">
+                        @Localizador["Carrito"]@contador
+                    </a>
+                </li>
+                @* Conmutador de idioma: escribe la cookie de cultura y vuelve a la
+                   portada. Las siglas son las mismas en los dos idiomas. *@
+                <li class="navegacion__idioma">
+                    <a href="/Idioma?lang=es-ES" data-testid="idioma-es">ES</a>
+                    <a href="/Idioma?lang=en-US" data-testid="idioma-en">EN</a>
+                </li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="contenido">
+        @* RenderBody: aquí se inyecta el contenido de la página que se esté sirviendo. *@
+        @RenderBody()
+    </main>
+
+    <footer class="pie">
+        <p>J.L. González · Desarrollo Web en Entornos Servidor (DAW) · IES Luis Vives</p>
+    </footer>
+
+    @* RenderSectionAsync: la sección Scripts es opcional; cada página decide si la llena. *@
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,256 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Recurso de cultura en-US (satélite) del ejemplo 09, en la RAÍZ del proyecto.
+  Cada clave se escribe con el MISMO nombre que en el neutro: el localizador busca
+  primero aquí y, si la clave falta, cae al neutro (español); si tampoco está,
+  devuelve la propia clave.
+-->
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+
+  <!-- Portada -->
+  <data name="Saludo" xml:space="preserve">
+    <value>Hello</value>
+  </data>
+  <data name="TituloPortada" xml:space="preserve">
+    <value>Store home</value>
+  </data>
+  <data name="Idioma" xml:space="preserve">
+    <value>Language</value>
+  </data>
+
+  <!-- Mensajes de DataAnnotations -->
+  <data name="ErrorNombreRequerido" xml:space="preserve">
+    <value>The product name is required</value>
+  </data>
+  <data name="ErrorNombreMaximo200" xml:space="preserve">
+    <value>The name cannot exceed 200 characters</value>
+  </data>
+  <data name="ErrorDescripcionRequerida" xml:space="preserve">
+    <value>The description is required</value>
+  </data>
+  <data name="ErrorDescripcionMaxima1000" xml:space="preserve">
+    <value>The description cannot exceed 1000 characters</value>
+  </data>
+  <data name="ErrorPrecioRequerido" xml:space="preserve">
+    <value>The price is required</value>
+  </data>
+  <data name="ErrorPrecioRango" xml:space="preserve">
+    <value>The price must be between 0.01 and 100,000</value>
+  </data>
+  <data name="ErrorStockRango" xml:space="preserve">
+    <value>Stock must be between 0 and 9,999</value>
+  </data>
+  <data name="ErrorAnioRequerido" xml:space="preserve">
+    <value>The year is required</value>
+  </data>
+  <data name="ErrorAnioRango" xml:space="preserve">
+    <value>The year must be between 2000 and 2030</value>
+  </data>
+  <data name="ErrorImagenRutaMaxima" xml:space="preserve">
+    <value>The image path cannot exceed 500 characters</value>
+  </data>
+
+  <!-- Nombres de campo -->
+  <data name="Nombre" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="Descripción" xml:space="preserve">
+    <value>Description</value>
+  </data>
+  <data name="Precio (euros)" xml:space="preserve">
+    <value>Price (euros)</value>
+  </data>
+  <data name="Stock" xml:space="preserve">
+    <value>Stock</value>
+  </data>
+  <data name="Año" xml:space="preserve">
+    <value>Year</value>
+  </data>
+  <data name="Categoría" xml:space="preserve">
+    <value>Category</value>
+  </data>
+  <data name="Novedad" xml:space="preserve">
+    <value>New arrival</value>
+  </data>
+  <data name="Imagen (ruta o URL)" xml:space="preserve">
+    <value>Image (path or URL)</value>
+  </data>
+  <data name="Imagen del producto" xml:space="preserve">
+    <value>Product image</value>
+  </data>
+
+  <!-- Frases de FluentValidation -->
+  <data name="El nombre del producto es obligatorio" xml:space="preserve">
+    <value>The product name is required</value>
+  </data>
+  <data name="El nombre debe tener al menos 3 caracteres" xml:space="preserve">
+    <value>The name must be at least 3 characters</value>
+  </data>
+  <data name="El nombre no puede superar los 200 caracteres" xml:space="preserve">
+    <value>The name cannot exceed 200 characters</value>
+  </data>
+  <data name="La descripción es obligatoria" xml:space="preserve">
+    <value>The description is required</value>
+  </data>
+  <data name="La descripción debe tener al menos 10 caracteres" xml:space="preserve">
+    <value>The description must be at least 10 characters</value>
+  </data>
+  <data name="El precio debe ser mayor que cero" xml:space="preserve">
+    <value>The price must be greater than zero</value>
+  </data>
+  <data name="Un producto no puede llevar más de 10 etiquetas" xml:space="preserve">
+    <value>A product cannot have more than 10 tags</value>
+  </data>
+  <data name="La etiqueta no puede estar vacía" xml:space="preserve">
+    <value>A tag cannot be empty</value>
+  </data>
+  <data name="La etiqueta no puede superar los 30 caracteres" xml:space="preserve">
+    <value>A tag cannot exceed 30 characters</value>
+  </data>
+  <data name="El año debe estar entre 2000 y 2030" xml:space="preserve">
+    <value>The year must be between 2000 and 2030</value>
+  </data>
+
+  <!-- Mensajes del controlador y del PageModel -->
+  <data name="Ya existe un producto con ese nombre" xml:space="preserve">
+    <value>A product with that name already exists</value>
+  </data>
+  <data name="Ya existe otro producto con ese nombre" xml:space="preserve">
+    <value>Another product with that name already exists</value>
+  </data>
+
+  <!-- Navegación, formularios y chrome -->
+  <data name="Catálogo" xml:space="preserve">
+    <value>Catalog</value>
+  </data>
+  <data name="Configuración" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="Rendimiento" xml:space="preserve">
+    <value>Performance</value>
+  </data>
+  <data name="Nuevo producto" xml:space="preserve">
+    <value>New product</value>
+  </data>
+  <data name="Subir fichero" xml:space="preserve">
+    <value>Upload file</value>
+  </data>
+  <data name="Carrito" xml:space="preserve">
+    <value>Cart</value>
+  </data>
+  <data name="Guardar" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="Guardar cambios" xml:space="preserve">
+    <value>Save changes</value>
+  </data>
+  <data name="Volver al catálogo" xml:space="preserve">
+    <value>Back to catalog</value>
+  </data>
+  <data name="Editar producto" xml:space="preserve">
+    <value>Edit product</value>
+  </data>
+  <data name="Imagen actual" xml:space="preserve">
+    <value>Current image</value>
+  </data>
+  <data name="Imagen de {0}" xml:space="preserve">
+    <value>Image of {0}</value>
+  </data>
+  <data name="Es novedad" xml:space="preserve">
+    <value>New arrival</value>
+  </data>
+  <data name="Quitar" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="Añadir etiqueta" xml:space="preserve">
+    <value>Add tag</value>
+  </data>
+
+  <!-- Listado del catálogo -->
+  <data name="Catálogo de productos" xml:space="preserve">
+    <value>Product catalog</value>
+  </data>
+  <data name="+ Añadir producto" xml:space="preserve">
+    <value>+ Add product</value>
+  </data>
+  <data name="Subir fichero suelto" xml:space="preserve">
+    <value>Upload a file</value>
+  </data>
+  <data name="Ver en:" xml:space="preserve">
+    <value>View as:</value>
+  </data>
+  <data name="Tabla" xml:space="preserve">
+    <value>Table</value>
+  </data>
+  <data name="Fichas" xml:space="preserve">
+    <value>Cards</value>
+  </data>
+  <data name="{0} productos" xml:space="preserve">
+    <value>{0} products</value>
+  </data>
+  <data name="Todavía no hay productos en el catálogo." xml:space="preserve">
+    <value>There are no products in the catalog yet.</value>
+  </data>
+  <data name="Imagen" xml:space="preserve">
+    <value>Image</value>
+  </data>
+  <data name="Producto" xml:space="preserve">
+    <value>Product</value>
+  </data>
+  <data name="Precio" xml:space="preserve">
+    <value>Price</value>
+  </data>
+  <data name="Acciones" xml:space="preserve">
+    <value>Actions</value>
+  </data>
+  <data name="Descargar" xml:space="preserve">
+    <value>Download</value>
+  </data>
+  <data name="{0} uds." xml:space="preserve">
+    <value>{0} pcs.</value>
+  </data>
+  <data name="Agotado" xml:space="preserve">
+    <value>Sold out</value>
+  </data>
+  <data name="Añadir al carrito" xml:space="preserve">
+    <value>Add to cart</value>
+  </data>
+  <data name="Editar" xml:space="preserve">
+    <value>Edit</value>
+  </data>
+  <data name="Eliminar" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="¿Seguro que quieres eliminar este producto?" xml:space="preserve">
+    <value>Are you sure you want to delete this product?</value>
+  </data>
+
+  <!-- Valores del enum ProductCategory -->
+  <data name="Smartphones" xml:space="preserve">
+    <value>Smartphones</value>
+  </data>
+  <data name="Laptops" xml:space="preserve">
+    <value>Laptops</value>
+  </data>
+  <data name="Audio" xml:space="preserve">
+    <value>Audio</value>
+  </data>
+  <data name="Gaming" xml:space="preserve">
+    <value>Gaming</value>
+  </data>
+  <data name="Accesorios" xml:space="preserve">
+    <value>Accessories</value>
+  </data>
+</root>

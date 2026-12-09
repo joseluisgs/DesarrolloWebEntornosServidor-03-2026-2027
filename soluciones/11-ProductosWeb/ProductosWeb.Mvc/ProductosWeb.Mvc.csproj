@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <Nullable>enable</Nullable>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <LangVersion>latest</LangVersion>
+        <RootNamespace>ProductosWeb.Mvc</RootNamespace>
+        <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+        <!-- CS1570 y CS1587: los comentarios XML de las vistas .cshtml no son XML bien formado -->
+        <NoWarn>$(NoWarn);NU1902;NU1903;CS1591;CS1570;CS1587</NoWarn>
+        <GenerateDocumentationFile>true</GenerateDocumentationFile>
+        <DocumentationFile>bin/$(Configuration)/$(TargetFramework)/ProductosWeb.Mvc.xml</DocumentationFile>
+      <UserSecretsId>7d43e7f5-37dd-462e-bf62-5201ec12419c</UserSecretsId>
+  </PropertyGroup>
+
+    <ItemGroup>
+        <!-- Todo el negocio está en el proyecto compartido: este solo aporta la visión MVC -->
+        <ProjectReference Include="..\ProductosWeb.Shared\ProductosWeb.Shared.csproj" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <PackageReference Include="Serilog.AspNetCore" />
+      <PackageReference Include="Serilog.Sinks.Console" />
+      <PackageReference Include="Serilog.Sinks.File" />
+    </ItemGroup>
+</Project>

@@ -1,0 +1,74 @@
+@model AppConfig
+@{
+    ViewData["Title"] = "Configuración";
+
+    // El entorno lo escribió el controlador desde IWebHostEnvironment: es un dato
+    // más de la vista, igual que el modelo.
+    var entorno = (string?)ViewData["Entorno"] ?? "desconocido";
+}
+
+<h1 class="titulo">Configuración</h1>
+
+<p>
+    La sección <code>App</code> del JSON se liga a <code>AppConfig</code> en el arranque y
+    el objeto llega aquí por inyección. Cada entorno trae su mensaje; la versión solo
+    vive en el fichero base y nadie la redefinió.
+</p>
+
+<table class="tabla" data-testid="tabla-config">
+    <thead>
+        <tr>
+            <th>Clave</th>
+            <th>Valor resuelto</th>
+            <th>De dónde sale</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr data-testid="config-mensaje">
+            <td><code>App:Mensaje</code></td>
+            <td><strong>@Model.Mensaje</strong></td>
+            <td>Gana la última fuente que la define (base, entorno o secreto)</td>
+        </tr>
+        <tr data-testid="config-mensaje-ligado">
+            <td><code>IOptions.Value</code></td>
+            <td>@ViewData["MensajeLigado"]</td>
+            <td>Objeto ligado en el arranque: ya no cambia</td>
+        </tr>
+        <tr data-testid="config-version">
+            <td><code>App:Version</code></td>
+            <td>@Model.Version</td>
+            <td>Solo está en <code>appsettings.json</code></td>
+        </tr>
+        <tr data-testid="config-datos">
+            <td><code>App:Datos</code></td>
+            <td>@Model.Datos</td>
+            <td>También solo en el fichero base</td>
+        </tr>
+        <tr data-testid="config-entorno">
+            <td>Entorno activo</td>
+            <td><strong>@entorno</strong></td>
+            <td>Lo declara <code>ASPNETCORE_ENVIRONMENT</code></td>
+        </tr>
+    </tbody>
+</table>
+
+<h2 class="titulo">Vigilancia en caliente</h2>
+
+<p>
+    <code>IOptionsMonitor</code> entrega el valor vigente en este momento. Edita
+    <code>appsettings.Development.json</code> mientras la aplicación está corriendo, guarda
+    el fichero y vuelve a cargar esta página: el mensaje cambia solo, sin reiniciar.
+</p>
+
+<p data-testid="mensaje-vigente">@Model.Mensaje</p>
+
+<h2 class="titulo">Comprobar la página de error</h2>
+
+<p>
+    La ruta <code>Romper</code> lanza una excepción sin controlar. En desarrollo la verás
+    con su traza completa; en producción la pinta la página genérica.
+</p>
+
+<p>
+    <a class="enlace" asp-controller="Config" asp-action="Romper" data-testid="enlace-romper">Provocar el error</a>
+</p>

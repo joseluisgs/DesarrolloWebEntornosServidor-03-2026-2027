@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <LangVersion>latest</LangVersion>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <IsPackable>false</IsPackable>
+        <RootNamespace>ProductosWeb.Test</RootNamespace>
+        <NoWarn>$(NoWarn);CS1591</NoWarn>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <!-- Trae el framework ASP.NET Core a los tests: necesario para construir
+             controladores, PageModels y contextos de model binding -->
+        <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <PackageReference Include="coverlet.collector" />
+        <PackageReference Include="FluentAssertions" />
+        <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+        <!-- Base de datos en memoria: sin fichero y sin instalar nada -->
+        <PackageReference Include="Microsoft.EntityFrameworkCore.InMemory" />
+        <PackageReference Include="Microsoft.NET.Test.Sdk" />
+        <PackageReference Include="Moq" />
+        <PackageReference Include="NUnit" />
+        <PackageReference Include="NUnit.Analyzers" />
+        <PackageReference Include="NUnit3TestAdapter" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <!-- Los tests cruzan las tres piezas: el negocio compartido y las dos visiones -->
+        <ProjectReference Include="..\ProductosWeb.Shared\ProductosWeb.Shared.csproj" />
+        <ProjectReference Include="..\ProductosWeb.Mvc\ProductosWeb.Mvc.csproj" />
+        <ProjectReference Include="..\ProductosWeb.RazorPages\ProductosWeb.RazorPages.csproj" />
+    </ItemGroup>
+</Project>

@@ -1,0 +1,22 @@
+# .dockerignore: qué NO entra en el contexto de construcción.
+# Sin esta lista, docker build sube a la máquina las carpetas de
+# compilación de los cinco proyectos y cualquier fichero local.
+**/bin/
+**/obj/
+**/logs/
+**/publish/
+**/*.db
+**/*.db-wal
+**/*.db-shm
+**/*.log
+.git/
+.github/
+
+# Los proyectos de pruebas no hacen falta para publicar la aplicación.
+ProductosWeb.Test/
+ProductosWeb.Test.E2E/
+
+# Documentación y ficheros sensibles.
+**/*.md
+.env
+**/secrets.json

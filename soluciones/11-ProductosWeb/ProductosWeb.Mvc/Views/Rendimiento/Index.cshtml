@@ -1,0 +1,42 @@
+@{
+    ViewData["Title"] = "Rendimiento";
+
+    // La línea la montó el controlador llamando al servicio UNA vez, igual que el
+    // laboratorio del punto 21.2.1: una petición, una línea.
+    var linea = (string?)ViewData["Linea"] ?? "";
+}
+
+<h1 class="titulo">Rendimiento</h1>
+
+<p>
+    Este servicio guarda su cálculo en <code>IMemoryCache</code>, el almacén rápido que
+    vive en la memoria del proceso. Cada petición suma en el contador de peticiones; el
+    cálculo caro (200 milisegundos simulados) solo se ejecuta cuando la clave no está o
+    ha caducado, y vive 10 segundos medida.
+</p>
+
+<p data-testid="linea-rendimiento"><code>@linea</code></p>
+
+<p>
+    Recarga la página con <strong>F5</strong>: el número de <code>peticion</code> sube en
+    cada visita y <code>calculos</code> se queda igual, porque el valor sigue fresco.
+    Espera diez segundos sin tocar nada y vuelve a recargar: ahora sí, <code>calculos</code>
+    sube de nuevo. Dos peticiones, un solo cálculo.
+</p>
+
+<h2 class="titulo">Dónde más se nota la caché</h2>
+
+<p>
+    El catálogo lleva además <strong>caché de salida</strong>: la respuesta entera se
+    guarda y se reavisa sin ejecutar la vista. La primera petición tarda lo de siempre;
+    mientras siga viva la entrada, la segunda responde casi al instante y la cabecera
+    <code>Age</code> delata cuántos segundos lleva guardada. Si añades, editas o borras
+    un producto, la etiqueta <code>productos</code> vacía la entrada y el listado sale
+    nuevo a la primera.
+</p>
+
+<p>
+    <a class="enlace" asp-controller="Productos" asp-action="Index">Ver el catálogo cacheado</a>
+    ·
+    <a class="enlace" href="/health">Comprobar el health check</a>
+</p>

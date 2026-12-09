@@ -1,0 +1,37 @@
+@using System.Globalization
+@{
+    ViewData["Title"] = Localizador["TituloPortada"].Value;
+}
+
+@* Portada localizada: el saludo de arriba sale del localizador de VISTAS (IHtmlLocalizer)
+   y el de abajo, del localizador de LÓGICA que el controlador inyectó (IStringLocalizer).
+   Los dos apuntan al mismo SharedResource, así que con ?lang=en-US pintan lo mismo.
+
+   Los formatos se piden a la cultura de la petición con CultureInfo.CurrentCulture:
+   ToString("C") y ToString("P0") no se escriben nunca a secas. La fecha usa ToString("D"),
+   el formato largo de cada cultura. *@
+<h1 id="saludo" class="titulo">@Localizador["Saludo"]</h1>
+
+<p id="logica">@ViewBag.SaludoLogica</p>
+
+<p id="precio">@(((decimal)ViewBag.Precio).ToString("C", CultureInfo.CurrentCulture))</p>
+
+<p id="iva">@(((decimal)ViewBag.Precio).ToString("P0", CultureInfo.CurrentCulture))</p>
+
+<p id="fecha">@DateTime.Now.ToString("D", CultureInfo.CurrentCulture)</p>
+
+<p id="cultura">@ViewBag.Cultura</p>
+
+@* El conmutador escribe la cookie de cultura y redirige a esta misma portada:
+   la petición siguiente, sin query y sin cabecera, ya pinta en el idioma elegido. *@
+<p class="selector-vista" data-testid="selector-idioma">
+    <span class="chiquito">@Localizador["Idioma"]:</span>
+    <a class="enlace" href="/Idioma?lang=es-ES" data-testid="idioma-es">Español</a>
+    <a class="enlace" href="/Idioma?lang=en-US" data-testid="idioma-en">English</a>
+</p>
+
+@* La cultura activa viaja a JavaScript en una variable global: es lo que un script
+   necesita para formatear números o fechas a la manera del idioma elegido. *@
+<script>
+    window.idioma = "@ViewBag.Cultura";
+</script>

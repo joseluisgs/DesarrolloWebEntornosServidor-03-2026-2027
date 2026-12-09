@@ -1,0 +1,117 @@
+# ============================================================
+# Compose del ejemplo 11 (tema 25): la tienda entera de una vez.
+# Cuatro servicios: PostgreSQL para los datos, Redis para la sesión
+# y las dos visiones de la aplicación, cada una en su puerto.
+#
+#   docker compose up --build
+#
+# Levanta todo, construye las dos imágenes con sus Dockerfiles y
+# espera a que las bases estén sanas antes de arrancar las apps.
+# ============================================================
+name: productosweb-11
+
+services:
+  # ----------------------------------------------------------
+  # PostgreSQL: los datos de los productos.
+  # En el host sale por el 5450 para no pisar otras bases de la
+  # máquina (la Tienda usa el 5432); dentro de la red del compose
+  # las apps lo llaman como "postgres", con el 5432 de siempre.
+  # Los datos viven en un volumen: si el contenedor muere, no.
+  # ----------------------------------------------------------
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: productos
+      POSTGRES_PASSWORD: productos-dev
+      POSTGRES_DB: productos_mvc
+    ports:
+      - "5450:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./postgres/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U productos -d productos_mvc"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # ----------------------------------------------------------
+  # Redis: la sesión de las dos visiones (el carrito).
+  # También con volumen y con su sondeo: redis-cli ping.
+  # ----------------------------------------------------------
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6395:6379"
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # ----------------------------------------------------------
+  # Visión MVC: se construye con su Dockerfile y escucha en el
+  # 5099 del host. Toda la configuración llega por variables de
+  # entorno: ni una credencial dentro de la imagen.
+  # ----------------------------------------------------------
+  app-mvc:
+    build:
+      context: .
+      dockerfile: ProductosWeb.Mvc/Dockerfile
+    image: productosweb-mvc:1.0
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      Database__Provider: Postgres
+      Database__Seed: "true"
+      ConnectionStrings__DefaultConnection: "Host=postgres;Port=5432;Database=productos_mvc;Username=productos;Password=productos-dev"
+      Cache__Redis: "redis:6379"
+    ports:
+      - "5099:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 20s
+
+  # ----------------------------------------------------------
+  # Visión Razor Pages: idéntica a la anterior salvo el Dockerfile,
+  # el puerto del host (5104) y el nombre de su base, que es propia
+  # para que los dos arranques simultáneos no se pisen el esquema
+  # ni la siembra.
+  # ----------------------------------------------------------
+  app-rp:
+    build:
+      context: .
+      dockerfile: ProductosWeb.RazorPages/Dockerfile
+    image: productosweb-rp:1.0
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      Database__Provider: Postgres
+      Database__Seed: "true"
+      ConnectionStrings__DefaultConnection: "Host=postgres;Port=5432;Database=productos_rp;Username=productos;Password=productos-dev"
+      Cache__Redis: "redis:6379"
+    ports:
+      - "5104:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 20s
+
+volumes:
+  pgdata:
+  redisdata:
