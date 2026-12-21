@@ -92,7 +92,7 @@ Un Funko tiene, como mínimo, estas propiedades: `Id`, `Nombre`, `Categoria`, `A
 ### 12. Configuración por entornos e Infrastructure (punto 20)
 
 - Separa la configuración por entornos (`appsettings`, `appsettings.Development.json`, `appsettings.Production.json`) y mueve los secretos a user secrets o variables de entorno.
-- Crea la carpeta `Infrastructure` con sus concerns (`ServicesConfig`, `RepositoriesConfig`, `CacheConfig`, `LocalizationConfig`...) y deja el `Program.cs` como índice de llamadas.
+- Crea la carpeta `Infrastructure` con sus responsabilidades (`ServicesConfig`, `RepositoriesConfig`, `CacheConfig`, `LocalizationConfig`...) y deja el `Program.cs` como índice de llamadas.
 - Declara una sección `Tienda` con `IOptions<TiendaConfig>` y comprueba que un entorno distinto cambia la configuración sin tocar código.
 
 ### 13. Rendimiento (punto 21)

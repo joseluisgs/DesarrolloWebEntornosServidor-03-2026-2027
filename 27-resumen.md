@@ -250,7 +250,7 @@ graph TD
 - **`appsettings` por entorno:** el mismo código con ficheros distintos según dónde corra
 - **Orden de fuentes:** ficheros, secretos, variables de entorno y argumentos; gana la última
 - **`IOptions<T>` e `IOptionsMonitor`:** la configuración llega tipada y el monitor la vigila
-- **Infrastructure:** una clase por concern con su método de extensión; `RepositoriesConfig` elige implementaciones
+- **Infrastructure:** una clase por responsabilidad con su método de extensión; `RepositoriesConfig` elige implementaciones
 
 ### Optimización y rendimiento
 - **Medir antes:** F12, `curl -w` y `Stopwatch` cuentan la misma petición desde tres sitios

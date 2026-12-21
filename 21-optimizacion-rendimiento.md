@@ -40,7 +40,7 @@ En este punto aprenderás a montar las tres técnicas para ganar velocidad en un
 - Usar `IMemoryCache` con `GetOrCreateAsync` y caducidad para no repetir cálculos
 - Cachear respuestas enteras con output cache en Razor Pages y en MVC
 - Comprimir las respuestas de texto y saber qué no se comprime
-- Organizar el cableado de rendimiento en `Infrastructure`, una clase por concern
+- Organizar el cableado de rendimiento en `Infrastructure`, una clase por responsabilidad
 
 ## 21.1. Rendimiento: por dónde se va el tiempo
 
@@ -121,7 +121,7 @@ graph TD
 
 ### 21.2.1. IMemoryCache: el almacén rápido
 
-**`IMemoryCache` es un almacén clave-valor que vive en la memoria del proceso y se consulta en nanosegundos.** La idea es la de siempre con la caché: si el valor no ha cambiado, no hay por qué calcularlo otra vez. Se registra en un concern y se usa con `GetOrCreateAsync`, que solo ejecuta el cálculo cuando la clave no está:
+**`IMemoryCache` es un almacén clave-valor que vive en la memoria del proceso y se consulta en nanosegundos.** La idea es la de siempre con la caché: si el valor no ha cambiado, no hay por qué calcularlo otra vez. Se registra en una responsabilidad y se usa con `GetOrCreateAsync`, que solo ejecuta el cálculo cuando la clave no está:
 
 ```csharp
 public class PrecioService(IMemoryCache cache) : IPrecioService
@@ -212,7 +212,7 @@ public class PerfController(IPrecioService precios) : Controller
 
 ### 21.2.4. Output Cache: cachear la respuesta entera
 
-**La caché de salida guarda la respuesta HTML completa y la devuelve sin ejecutar la página ni la acción.** Es la técnica que más se nota: si la respuesta es pública y no ha cambiado, el servidor ni siquiera monta el modelo. Se registra en su concern y se declara en cada lectura que merezca caché:
+**La caché de salida guarda la respuesta HTML completa y la devuelve sin ejecutar la página ni la acción.** Es la técnica que más se nota: si la respuesta es pública y no ha cambiado, el servidor ni siquiera monta el modelo. Se registra en su responsabilidad y se declara en cada lectura que merezca caché:
 
 ```csharp
 // En el PageModel (Razor Pages) o en la acción (MVC)
@@ -281,7 +281,7 @@ public static IServiceCollection AddCaching(this IServiceCollection services)
 
 La decisión práctica no cambia: en una aplicación de un servidor, `IMemoryCache` sigue bastando; HybridCache compensa cuando hay varias copias y quieres la comodidad de una sola llamada. Y no sustituye al caché de salida del 21.2.4: uno cachea valores dentro de tu lógica y el otro cachea respuestas enteras.
 
-> 💡 **Consejo:** si un día pasas de un servidor a varios, no reescribas el código que usa la caché: cambia el concern de registro y la API de los consumidores sigue igual.
+> 💡 **Consejo:** si un día pasas de un servidor a varios, no reescribas el código que usa la caché: cambia la responsabilidad de registro y la API de los consumidores sigue igual.
 
 ### 21.2.7. OutputCache con tags: invalidar por grupo
 
@@ -404,7 +404,7 @@ El registro es doble: `AddResponseCompression` en los servicios y `UseResponseCo
 
 ### 21.4.1. CacheConfig, CompressionConfig y OutputCacheConfig
 
-**Las tres técnicas de este punto se cablean igual que todo lo demás: una clase por concern en `Infrastructure`, con su método de extensión.** El patrón es el del punto anterior y los nombres, los de siempre en proyectos reales:
+**Las tres técnicas de este punto se cablean igual que todo lo demás: una clase por responsabilidad en `Infrastructure`, con su método de extensión.** El patrón es el del punto anterior y los nombres, los de siempre en proyectos reales:
 
 ```csharp
 // Infrastructure/CacheConfig.cs
@@ -441,7 +441,7 @@ graph LR
     P["Program.cs"] --> C["AddCaching<br/>memoria del servidor"]
     P --> K["AddResponseCompressionConfig<br/>brotli y gzip"]
     P --> O["AddOutputCacheConfig<br/>cache de salida"]
-    C --> B["Tres concerns<br/>tres ficheros"]
+    C --> B["Tres responsabilidades<br/>tres ficheros"]
     K --> B
     O --> B
     style P fill:#2196F3,color:#fff
@@ -455,13 +455,13 @@ graph LR
 
 ### 21.4.2. Visión Razor Pages: el Program.cs
 
-**El arranque de páginas encadena los tres concerns y respeta el orden: compresión la primera, caché de salida antes de los endpoints:**
+**El arranque de páginas encadena las tres responsabilidades y respeta el orden: compresión la primera, caché de salida antes de los endpoints:**
 
 ```csharp
 // Program.cs
 var builder = WebApplication.CreateBuilder(args);
 
-// Cableado por concern (patrón Infrastructure del punto anterior)
+// Cableado por responsabilidad (patrón Infrastructure del punto anterior)
 builder.Services.AddCaching();
 builder.Services.AddResponseCompressionConfig();
 builder.Services.AddOutputCacheConfig();
@@ -488,7 +488,7 @@ app.Run();
 // Program.cs
 var builder = WebApplication.CreateBuilder(args);
 
-// Cableado por concern (patrón Infrastructure del punto anterior)
+// Cableado por responsabilidad (patrón Infrastructure del punto anterior)
 builder.Services.AddCaching();
 builder.Services.AddResponseCompressionConfig();
 builder.Services.AddOutputCacheConfig();
@@ -508,7 +508,7 @@ app.MapControllerRoute(
 app.Run();
 ```
 
-> 📝 **Nota:** los tres concerns son del proyecto, no de la visión: las dos aplicaciones comparten la carpeta `Infrastructure` y solo cambian las líneas de su capa web.
+> 📝 **Nota:** las tres responsabilidades son del proyecto, no de la visión: las dos aplicaciones comparten la carpeta `Infrastructure` y solo cambian las líneas de su capa web.
 
 ## 21.5. Otras formas de ganar velocidad
 
@@ -552,7 +552,7 @@ El atributo `loading="lazy"` en un `<img>` le dice al navegador que no cargue la
 - **Compresión de texto siempre**; imágenes y vídeos, jamás
 - **TTL con sentido**: segundos para stock, minutos para catálogo
 - **Invalidación por tag** al escribir, no a base de esperas a que caduque
-- **Infrastructure con sus concerns**: `CacheConfig`, `CompressionConfig` y `OutputCacheConfig`
+- **Infrastructure con sus responsabilidades**: `CacheConfig`, `CompressionConfig` y `OutputCacheConfig`
 - **Orden del conducto**: compresión arriba del todo, caché de salida antes de los endpoints
 - **Paginar los listados** en lugar de enseñarlos enteros
 
@@ -598,8 +598,8 @@ Rellena la lista con seis figuras de modo que haya activas y dadas de baja, nove
 **Pasos compartidos (las dos visiones):**
 
 1. **En papel primero:** dibuja el listado de tu tienda y decide qué datos son estables (categorías, tipologías) y cuáles cambian cada minuto (stock, ofertas)
-2. Añade `AddMemoryCache` en su concern y un servicio de stock con `GetOrCreateAsync` y caducidad de pocos segundos; comprueba que la segunda petición pinta `calculos: 1` y no vuelve a calcular
-3. Añade `AddOutputCache` y `UseOutputCache` en sus concerns y `[OutputCache(Duration = ...)]` en el listado público; comprueba que un contador dentro del listado no sube entre petición y petición mientras la caché vive y que vuelve a subir cuando caduca
+2. Añade `AddMemoryCache` en su responsabilidad y un servicio de stock con `GetOrCreateAsync` y caducidad de pocos segundos; comprueba que la segunda petición pinta `calculos: 1` y no vuelve a calcular
+3. Añade `AddOutputCache` y `UseOutputCache` en sus responsabilidades y `[OutputCache(Duration = ...)]` en el listado público; comprueba que un contador dentro del listado no sube entre petición y petición mientras la caché vive y que vuelve a subir cuando caduca
 4. Añade compresión con `AddResponseCompression` y `UseResponseCompression`; comprueba con `curl -i -H "Accept-Encoding: gzip"` que la respuesta sale con `Content-Encoding: gzip` y pesa menos que sin la cabecera
 5. Mide con `curl -w "time_starttransfer"` una página con cálculo antes y después de cachear; comprueba que la segunda vez baja de forma visible
 6. Invalida la caché de salida con `IOutputCacheStore.EvictByTagAsync` al dar de alta un funko; comprueba que el listado refleja la figura nueva sin esperar a que caduque la caché
@@ -634,7 +634,7 @@ Rellena la lista con seis figuras de modo que haya activas y dadas de baja, nove
 | **`[OutputCache]`** | Declara la política por lectura, con duración y etiquetas |
 | **Invalidación** | `IOutputCacheStore.EvictByTagAsync` vacía la caché al escribir |
 | **Compresión** | `Accept-Encoding` del navegador y `Content-Encoding` del servidor; Brotli y gzip |
-| **`Infrastructure`** | `CacheConfig`, `CompressionConfig` y `OutputCacheConfig`, una clase por concern |
+| **`Infrastructure`** | `CacheConfig`, `CompressionConfig` y `OutputCacheConfig`, una clase por responsabilidad |
 | **Comprobado** | El contador de `/cacheada` se queda en `1` entre peticiones y vuelve a `2` tras 11 s, `/lenta` baja de 0,318 s a 0,001 s al servirse de la caché, `IMemoryCache` calcula una vez y la segunda petición pinta `calculos: 1`, `/texto` pesa 2591 B sin cabecera, 1753 B con `gzip` y 1330 B con `brotli`, todo idéntico en las dos visiones |
 
 **¿Qué viene después?**

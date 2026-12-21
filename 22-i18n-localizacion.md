@@ -7,7 +7,7 @@
     - [22.2.2. SharedResource: traducciones globales](#2222-sharedresource-traducciones-globales)
   - [22.3. Detección de cultura y configuración](#223-detección-de-cultura-y-configuración)
     - [22.3.1. El orden de los proveedores](#2231-el-orden-de-los-proveedores)
-    - [22.3.2. LocalizationConfig: el concern de Infrastructure](#2232-localizationconfig-el-concern-de-infrastructure)
+    - [22.3.2. LocalizationConfig: la responsabilidad de Infrastructure](#2232-localizationconfig-la-responsabilidad-de-infrastructure)
     - [22.3.3. Visión Razor Pages: Program.cs](#2233-visión-razor-pages-programcs)
     - [22.3.4. Visión MVC: Program.cs](#2234-visión-mvc-programcs)
   - [22.4. Localizar la presentación](#224-localizar-la-presentación)
@@ -192,7 +192,7 @@ Cada proveedor, medido en las dos visiones:
 
 📌 **Ejemplo real:** Netflix decide el idioma de la interfaz con la preferencia de tu cuenta, pero si abres la web en el móvil de otro país, la cabecera `Accept-Language` puede anticiparse.
 
-### 22.3.2. LocalizationConfig: el concern de Infrastructure
+### 22.3.2. LocalizationConfig: la responsabilidad de Infrastructure
 
 **La localización se cablea como todo lo demás: una clase en `Infrastructure` con sus dos métodos de extensión, uno para los servicios y otro para el conducto:**
 
@@ -248,13 +248,13 @@ Tres detalles de este fichero deciden el comportamiento de toda la aplicación: 
 
 ### 22.3.3. Visión Razor Pages: Program.cs
 
-**En páginas, el concern se encadena con la capa de vistas y validaciones localizadas:**
+**En páginas, la responsabilidad se encadena con la capa de vistas y validaciones localizadas:**
 
 ```csharp
 // Program.cs
 var builder = WebApplication.CreateBuilder(args);
 
-// Cableado por concern (patrón Infrastructure)
+// Cableado por responsabilidad (patrón Infrastructure)
 builder.Services.AddAppLocalization();
 builder.Services.AddRazorPages().AddViewLocalization().AddDataAnnotationsLocalization();
 
@@ -276,7 +276,7 @@ app.Run();
 // Program.cs
 var builder = WebApplication.CreateBuilder(args);
 
-// Cableado por concern (patrón Infrastructure)
+// Cableado por responsabilidad (patrón Infrastructure)
 builder.Services.AddAppLocalization();
 builder.Services.AddControllersWithViews().AddViewLocalization().AddDataAnnotationsLocalization();
 
@@ -522,7 +522,7 @@ La localización también puede viajar en la URL, con la cultura como prefijo de
 - **Formatos con `CultureInfo.CurrentCulture`**: nunca `ToString()` a secas para moneda o fecha
 - **Selector con cookie y redirección**: la elección sobrevive a la siguiente petición
 - **Pruebas con cultura fijada**: `new CultureInfo("en-US")` dentro del test
-- **Infrastructure con su concern**: `LocalizationConfig` con sus dos métodos
+- **Infrastructure con su responsabilidad**: `LocalizationConfig` con sus dos métodos
 
 ## 22.8. Reto: el idioma de la tienda de Funkos
 

@@ -28,7 +28,7 @@
 
 12. **Configuración por entornos:** Explica el orden en que se superponen las fuentes de configuración (ficheros, secretos, variables de entorno) y por qué la misma clave puede tener valores distintos en desarrollo y en producción sin tocar el código.
 
-13. **El patrón Infrastructure:** ¿Por qué se mueve el cableado de `Program.cs` a clases estáticas con métodos de extensión? Diseña los concerns que tendría la configuración de una tienda (datos, caché, compresión, localización) y qué registraría cada uno.
+13. **El patrón Infrastructure:** ¿Por qué se mueve el cableado de `Program.cs` a clases estáticas con métodos de extensión? Diseña las responsabilidades que tendría la configuración de una tienda (datos, caché, compresión, localización) y qué registraría cada uno.
 
 ## PARTE 2 (puntos 13-25)
 

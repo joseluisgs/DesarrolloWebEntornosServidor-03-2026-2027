@@ -526,7 +526,7 @@
 
 80. ¿Qué ventaja da mover el cableado de `Program.cs` a clases `XConfig` con métodos de extensión?
     A) Que la aplicación arranque más rápido
-    B) Que el arranque quede legible y cada concern (datos, caché, CORS...) tenga su fichero
+    B) Que el arranque quede legible y cada responsabilidad (datos, caché, CORS...) tenga su fichero
     C) Que no haga falta configurar nada
     D) Que se pueda borrar `Program.cs`
 

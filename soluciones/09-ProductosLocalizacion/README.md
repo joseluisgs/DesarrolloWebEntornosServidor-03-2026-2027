@@ -235,7 +235,7 @@ dotnet test
 
 Ciento cincuenta pruebas: las veintiocho nuevas de este ejemplo, más las ciento veintidós anteriores, que siguen en verde. Las nuevas se reparten en cinco frentes:
 
-- **Las siete del concern de localización**, montadas contra el conducto real con `UseAppLocalization` y un terminal que anota la cultura con la que llega cada petición: query, cabecera, prioridad de la cookie, consulta al español y `Content-Language`.
+- **Las siete de la responsabilidad de localización**, montadas contra el conducto real con `UseAppLocalization` y un terminal que anota la cultura con la que llega cada petición: query, cabecera, prioridad de la cookie, consulta al español y `Content-Language`.
 - **Las siete del conmutador** entre `IdiomaControllerTests` (cuatro) e `IdiomaModelTests` (tres): idioma soportado, no soportado, ausente y cadena imposible, comprobando siempre cookie y redirección.
 - **Las ocho de los recursos**, con el localizador real de la casa contra los `.resx` de cada visión: saludo en los dos idiomas, claves de DataAnnotations, frases de FluentValidation, formatos con argumento, nombres del enum, clave desconocida y paridad de claves entre las dos visiones.
 - **Las cinco de formatos culturales**, que fijan la cultura a mano y comprueban que la misma cifra se pinta de dos formas.

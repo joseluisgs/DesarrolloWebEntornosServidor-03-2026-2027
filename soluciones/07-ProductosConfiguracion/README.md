@@ -84,7 +84,7 @@ dotnet user-secrets clear --project ProductosWeb.Mvc
 
 El mecanismo se carga después de los ficheros y solo en Development. Con el secreto puesto, `/Config` pinta `MENSAJE-SECRETO` por encima del `MENSAJE-DEV`; arrancando en Production el secreto ni siquiera se lee. Los dos proyectos llevan su `UserSecretsId` en el `.csproj`, que es lo que enlaza cada proyecto con su carpeta de secretos.
 
-## Infrastructure: Program.cs por concerns
+## Infrastructure: Program.cs por responsabilidads
 
 El cableado vive en clases con métodos de extensión, una por asunto, y el `Program.cs` se reduce a una lista encadenada:
 

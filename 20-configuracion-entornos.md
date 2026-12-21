@@ -10,10 +10,10 @@
     - [20.2.4. Visión MVC: la opción en un controlador](#2024-visión-mvc-la-opción-en-un-controlador)
     - [20.2.5. Vigilancia y recarga](#2025-vigilancia-y-recarga)
     - [20.2.6. Validación al arrancar](#2026-validación-al-arrancar)
-  - [20.3. Infrastructure: configurar el programa por concern](#203-infrastructure-configurar-el-programa-por-concern)
+  - [20.3. Infrastructure: configurar el programa por responsabilidad](#203-infrastructure-configurar-el-programa-por-responsabilidad)
     - [20.3.1. La idea: Program.cs no se llena](#2031-la-idea-programcs-no-se-llena)
     - [20.3.2. RepositoriesConfig: la configuración elige la implementación](#2032-repositoriesconfig-la-configuración-elige-la-implementación)
-    - [20.3.3. ServicesConfig y el resto de concerns](#2033-servicesconfig-y-el-resto-de-concerns)
+    - [20.3.3. ServicesConfig y el resto de responsabilidades](#2033-servicesconfig-y-el-resto-de-responsabilidades)
     - [20.3.4. Visión Razor Pages: el Program.cs entero](#2034-visión-razor-pages-el-programcs-entero)
     - [20.3.5. Visión MVC: el Program.cs entero](#2035-visión-mvc-el-programcs-entero)
     - [20.3.6. Las dos visiones, comparadas](#2036-las-dos-visiones-comparadas)
@@ -46,7 +46,7 @@ En este punto aprenderás a montar la configuración completa de una aplicación
 
 - Saber dónde se guarda la configuración y en qué orden se leen las fuentes
 - Leer valores con `IConfiguration` y usar el patrón de opciones con `IOptions<T>`
-- Separar el cableado del código con la carpeta `Infrastructure` y una clase por concern
+- Separar el cableado del código con la carpeta `Infrastructure` y una clase por responsabilidad
 - Vigilar los valores que cambian en caliente y validar la configuración al arrancar
 - Mantener los secretos fuera del repositorio y montar la configuración igual en las dos visiones
 
@@ -306,11 +306,11 @@ Con `ValidateOnStart`, la aplicación comprueba la regla al arrancar; si `App:Me
 
 📌 **Ejemplo real:** Un banco online no arranca con la configuración de pruebas: si falta una conexión, el servicio no levanta y suena la alarma, en lugar de fallar a medianoche con los clientes dentro.
 
-## 20.3. Infrastructure: configurar el programa por concern
+## 20.3. Infrastructure: configurar el programa por responsabilidad
 
 ### 20.3.1. La idea: Program.cs no se llena
 
-**El patrón de Infrastructure mueve cada trozo de cableado a su propia clase estática y deja el `Program.cs` como un índice de llamadas.** Cada concern tiene su fichero en la carpeta `Infrastructure` y su método de extensión sobre `IServiceCollection`, que devuelve la colección para poder encadenar:
+**El patrón de Infrastructure mueve cada trozo de cableado a su propia clase estática y deja el `Program.cs` como un índice de llamadas.** Cada responsabilidad tiene su fichero en la carpeta `Infrastructure` y su método de extensión sobre `IServiceCollection`, que devuelve la colección para poder encadenar:
 
 ```mermaid
 graph LR
@@ -376,9 +376,9 @@ graph TD
 
 Con `App__Datos=json`, la fuente declarada por el repositorio pasa a ser `json` y el servicio responde `el mensaje se lee de un fichero JSON (v1.0.0)`, en las dos visiones y sin que nadie toque `Program.cs` ni la vista.
 
-### 20.3.3. ServicesConfig y el resto de concerns
+### 20.3.3. ServicesConfig y el resto de responsabilidades
 
-**`ServicesConfig` es el concern de los servicios de negocio; detrás vienen los demás, uno por fichero, con el mismo formato de método de extensión:**
+**`ServicesConfig` es la responsabilidad de los servicios de negocio; detrás vienen los demás, uno por fichero, con el mismo formato de método de extensión:**
 
 ```csharp
 // Infrastructure/ServicesConfig.cs
@@ -392,9 +392,9 @@ public static class ServicesConfig
 }
 ```
 
-El reparto habitual de concerns en un proyecto real es este:
+El reparto habitual de responsabilidades en un proyecto real es este:
 
-| Concern | Clase en `Infrastructure` | Qué registra |
+| Responsabilidad | Clase en `Infrastructure` | Qué registra |
 |---------|---------------------------|--------------|
 | **Base de datos** | `DatabaseConfig` | El proveedor y el contexto; en desarrollo, en memoria |
 | **Autenticación** | `AuthenticationConfig` | El esquema de cookies y sus opciones |
@@ -404,11 +404,11 @@ El reparto habitual de concerns en un proyecto real es este:
 | **Endpoints** | `EndpointsConfig` | El mapa de rutas de la aplicación |
 | **Registro** | `SerilogConfig` | El logger estructurado, montado antes del builder |
 
-> 💡 **Truco:** si necesitas pasarle algo a un concern, se lo pasas por parámetro (`AddCorsPolicy(configuration, environment.IsDevelopment())`) en lugar de leer la configuración desde dentro por sorpresa; el fichero se explica solo.
+> 💡 **Truco:** si necesitas pasarle algo a una responsabilidad, se lo pasas por parámetro (`AddCorsPolicy(configuration, environment.IsDevelopment())`) en lugar de leer la configuración desde dentro por sorpresa; el fichero se explica solo.
 
 ### 20.3.4. Visión Razor Pages: el Program.cs entero
 
-**El arranque de la visión de páginas queda como una lista de concerns encadenados, con la capa de páginas al final de los servicios:**
+**El arranque de la visión de páginas queda como una lista de responsabilidades encadenados, con la capa de páginas al final de los servicios:**
 
 ```csharp
 // Program.cs
@@ -420,7 +420,7 @@ var builder = WebApplication.CreateBuilder(args);
 // Las opciones se ligan a la sección "App"
 builder.Services.Configure<AppConfig>(builder.Configuration.GetSection("App"));
 
-// Cableado por concern (patrón Infrastructure)
+// Cableado por responsabilidad (patrón Infrastructure)
 builder.Services.AddRepositories(builder.Configuration);
 builder.Services.AddAppServices();
 builder.Services.AddRazorPages();
@@ -454,7 +454,7 @@ var builder = WebApplication.CreateBuilder(args);
 // Las opciones se ligan a la sección "App"
 builder.Services.Configure<AppConfig>(builder.Configuration.GetSection("App"));
 
-// Cableado por concern (patrón Infrastructure)
+// Cableado por responsabilidad (patrón Infrastructure)
 builder.Services.AddRepositories(builder.Configuration);
 builder.Services.AddAppServices();
 builder.Services.AddControllersWithViews();
@@ -481,7 +481,7 @@ app.Run();
 
 ```mermaid
 graph TD
-    I["Infrastructure<br/>una clase por concern"] --> P["Paginas: AddRazorPages<br/>y MapRazorPages"]
+    I["Infrastructure<br/>una clase por responsabilidad"] --> P["Paginas: AddRazorPages<br/>y MapRazorPages"]
     I --> M["MVC: AddControllersWithViews<br/>y MapControllerRoute"]
     P --> V1["La vista de paginas"]
     M --> V2["La vista de MVC"]
@@ -500,7 +500,7 @@ graph TD
 | **Servicios de la capa web** | `services.AddRazorPages()` | `services.AddControllersWithViews()` |
 | **Mapeo** | `app.MapRazorPages()` | `app.MapControllerRoute(...)` |
 | **Opciones** | El mismo `Configure<AppConfig>` | El mismo `Configure<AppConfig>` |
-| **`Infrastructure`** | La misma carpeta de concerns | La misma carpeta de concerns |
+| **`Infrastructure`** | La misma carpeta de responsabilidades | La misma carpeta de responsabilidades |
 | **Medido** | `MENSAJE-DEV`, `CALIENTE` y `MENSAJE-ENV` | Los mismos tres valores |
 
 > 📝 **Nota:** los ficheros `appsettings` son del proyecto, no de la visión: si las dos aplicaciones comparten proyecto, comparten configuración y solo difieren en las dos líneas del cuadro de mando.
@@ -683,7 +683,7 @@ RUN dotnet restore "MiApp/MiApp.csproj"  # ← NU1015 aquí
 
 - **Una sección por módulo** en `appsettings.json`, con su clase de opciones; nada de claves sueltas repartidas
 - **`IOptions<T>` por defecto**; el monitor solo para valores que de verdad deben cambiar en caliente
-- **Un archivo por concern** en `Infrastructure`, con método de extensión que devuelve `IServiceCollection`
+- **Un archivo por responsabilidad** en `Infrastructure`, con método de extensión que devuelve `IServiceCollection`
 - **`Program.cs` como índice**: encadenar `AddXxx()` en orden y nada más
 - **Validar la configuración al arrancar** con `ValidateOnStart`, no cuando ya hay tráfico
 - **Secretos fuera del repositorio**: user secrets en local, variables de entorno en producción
@@ -750,7 +750,7 @@ Rellena la lista con seis figuras de modo que haya activas y dadas de baja, nove
 **Visión MVC:**
 
 10. Inyecta `IOptions<TiendaConfig>` en el controlador de la portada y pinta nombre, moneda e IVA en la vista; comprueba que salen los mismos valores que en la visión de páginas
-11. Deja `AddControllersWithViews` en su concern de `Infrastructure` y comprueba que el `Program.cs` de MVC solo encadena, con la misma estructura que el de páginas
+11. Deja `AddControllersWithViews` en su responsabilidad de `Infrastructure` y comprueba que el `Program.cs` de MVC solo encadena, con la misma estructura que el de páginas
 
 **Puntos extra:**
 
@@ -773,7 +773,7 @@ Rellena la lista con seis figuras de modo que haya activas y dadas de baja, nove
 | **`ValidateOnStart`** | La configuración se valida al arrancar; si falla, no hay arranque |
 | **User secrets** | Secretos por proyecto, fuera del repositorio y solo en `Development` |
 | **Variables de entorno** | La fuente de producción; `App__Mensaje` es la clave `App:Mensaje` |
-| **`Infrastructure`** | Una clase estática por concern con su método de extensión |
+| **`Infrastructure`** | Una clase estática por responsabilidad con su método de extensión |
 | **`RepositoriesConfig`** | Registra implementaciones; la configuración elige cuál |
 | **Comprobado** | `Development` pinta `MENSAJE-DEV` y `Production` el suyo en las dos visiones, user secrets ganan solo en desarrollo, la recarga en caliente llega a la lectura directa y al vigilante y no a `IOptions<T>`, las variables de entorno ganan a los tres ficheros y `App__Datos` cambia la implementación registrada |
 
